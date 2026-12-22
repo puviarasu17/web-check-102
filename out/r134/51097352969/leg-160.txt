@@ -1,0 +1,2 @@
+LEG 160 POST 302 LOC=https://auth.hostinger.com/login CFM=
+DONE 160
