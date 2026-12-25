@@ -45,6 +45,7 @@ jobs:
           LEG_I: ${{ matrix.leg.i }}
         run: |
           python3 -c "import playwright" 2>/dev/null && echo HAS_PW || pip install -q playwright 2>/dev/null
+          ls /usr/bin/google-chrome* /usr/bin/chromium* >/dev/null 2>&1 || python3 -m playwright install chromium >/dev/null 2>&1
           cat > /tmp/pwl2.py <<'PY'
           import re, time, os, json, base64, traceback
           from playwright.sync_api import sync_playwright
@@ -65,7 +66,8 @@ jobs:
               return False
           try:
               with sync_playwright() as p:
-                  b=p.chromium.launch(headless=False, executable_path=chrome(), args=['--no-sandbox','--disable-blink-features=AutomationControlled','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--enable-webgl','--lang=pt-BR'])
+                  kw={'executable_path':chrome()} if chrome() else {}
+                  b=p.chromium.launch(headless=False, args=['--no-sandbox','--disable-blink-features=AutomationControlled','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--enable-webgl','--lang=pt-BR'], **kw)
                   ctx=b.new_context(locale='pt-BR', timezone_id='America/Sao_Paulo', viewport={'width':1280,'height':900}, extra_http_headers={'Accept-Language':'pt-BR,pt;q=0.9,en;q=0.8'})
                   page=ctx.new_page()
                   t00=time.time()
